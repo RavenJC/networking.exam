@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Networking 2 Mock Examination</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #e8e8e8;
+            --text-dim: #a8a8b0;
+            --correct: #2ecc71;
+            --incorrect: #e74c3c;
+            --warning: #f39c12;
+            --bg: #0d0d1a;
+            --card: #1f1f35;
+        }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, var(--bg) 0%, var(--primary) 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(15, 76, 117, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(50, 130, 184, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: rgba(31, 31, 53, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(50, 130, 184, 0.2);
+            border-radius: 12px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--highlight) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            font-family: 'IBM Plex Mono', monospace;
+            letter-spacing: 0.05em;
+        }
+
+        .exam-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(50, 130, 184, 0.2);
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--highlight);
+            margin-top: 0.25rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease 0.3s both;
+        }
+
+        button {
+            flex: 1;
+            min-width: 150px;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+            border: 2px solid var(--highlight);
+            background: rgba(50, 130, 184, 0.1);
+            color: var(--text);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        button:hover {
+            background: var(--highlight);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(50, 130, 184, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .question-card {
+            background: var(--card);
+            border: 1px solid rgba(50, 130, 184, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 0.6s ease both;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: rgba(50, 130, 184, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(50, 130, 184, 0.2);
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--highlight);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .question-category {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(50, 130, 184, 0.2);
+            border-radius: 20px;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-dim);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option {
+            position: relative;
+            padding: 1rem 1.5rem;
+            background: rgba(15, 76, 117, 0.1);
+            border: 2px solid rgba(50, 130, 184, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            background: rgba(15, 76, 117, 0.2);
+            border-color: var(--highlight);
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 1rem;
+            cursor: pointer;
+            accent-color: var(--highlight);
+        }
+
+        .option.selected {
+            background: rgba(50, 130, 184, 0.2);
+            border-color: var(--highlight);
+        }
+
+        .option.correct {
+            background: rgba(46, 204, 113, 0.15);
+            border-color: var(--correct);
+        }
+
+        .option.incorrect {
+            background: rgba(231, 76, 60, 0.15);
+            border-color: var(--incorrect);
+        }
+
+        .results {
+            background: var(--card);
+            border: 2px solid var(--highlight);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            animation: scaleIn 0.5s ease;
+            margin-bottom: 2rem;
+        }
+
+        .results h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--highlight);
+        }
+
+        .score {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            background: linear-gradient(135deg, var(--highlight) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .score-item {
+            padding: 1rem;
+            background: rgba(50, 130, 184, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(50, 130, 184, 0.2);
+        }
+
+        .score-item-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .score-item-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(50, 130, 184, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--highlight));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Networking 2</h1>
+            <div class="subtitle">Mock Examination</div>
+            <div class="exam-info">
+                <div class="info-item">
+                    <div class="info-label">Questions</div>
+                    <div class="info-value">60</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Topics</div>
+                    <div class="info-value">2</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Passing</div>
+                    <div class="info-value">70%</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="controls">
+            <button id="showAnswersBtn" class="hidden">Show Answers</button>
+            <button id="resetBtn" class="hidden">Reset Exam</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div id="resultsContainer" class="results hidden">
+            <h2>Exam Results</h2>
+            <div class="score" id="scorePercentage">0%</div>
+            <div class="score-details">
+                <div class="score-item">
+                    <div class="score-item-label">Correct</div>
+                    <div class="score-item-value" id="correctCount" style="color: var(--correct);">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-item-label">Incorrect</div>
+                    <div class="score-item-value" id="incorrectCount" style="color: var(--incorrect);">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-item-label">Unanswered</div>
+                    <div class="score-item-value" id="unansweredCount" style="color: var(--warning);">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-item-label">Status</div>
+                    <div class="score-item-value" id="passStatus">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="questionsContainer"></div>
+    </div>
+
+    <script>
+        let questions = [
+            // Windows Server Questions (1-30)
+            {
+                id: 1,
+                category: "Windows Server",
+                question: "What is the primary purpose of Windows Server operating systems?",
+                options: [
+                    "Personal desktop computing",
+                    "Managing other computers, users, and networks",
+                    "Gaming and entertainment",
+                    "Mobile device management only"
+                ],
+                correct: 1
+            },
+            {
+                id: 2,
+                category: "Windows Server",
+                question: "Which year was Windows NT Server 3.1, the first 32-bit Windows server, released?",
+                options: [
+                    "1991",
+                    "1993",
+                    "1995",
+                    "1996"
+                ],
+                correct: 1
+            },
+            {
+                id: 3,
+                category: "Windows Server",
+                question: "Which Windows Server version introduced Active Directory?",
+                options: [
+                    "Windows NT Server 4.0",
+                    "Windows 2000 Server",
+                    "Windows Server 2003",
+                    "Windows Server 2008"
+                ],
+                correct: 1
+            },
+            {
+                id: 4,
+                category: "Windows Server",
+                question: "What feature was introduced with Windows Server 2008?",
+                options: [
+                    "Active Directory",
+                    "Group Policy",
+                    "Server Core (no GUI)",
+                    "Hyper-V virtualization"
+                ],
+                correct: 2
+            },
+            {
+                id: 5,
+                category: "Windows Server",
+                question: "Which Windows Server version is considered BEST for schools and labs?",
+                options: [
+                    "Windows Server 2016",
+                    "Windows Server 2019",
+                    "Windows Server 2022",
+                    "Windows Server 2025"
+                ],
+                correct: 1
+            },
+            {
+                id: 6,
+                category: "Windows Server",
+                question: "What is the main security advantage of Windows Server 2022?",
+                options: [
+                    "Hybrid cloud support",
+                    "Secured-core server with HTTPS enabled by default",
+                    "Faster processing speed",
+                    "More storage capacity"
+                ],
+                correct: 1
+            },
+            {
+                id: 7,
+                category: "Windows Server",
+                question: "What does AD DS stand for?",
+                options: [
+                    "Active Domain Directory Services",
+                    "Active Directory Domain Services",
+                    "Advanced Directory Data Services",
+                    "Automated Domain Distribution Services"
+                ],
+                correct: 1
+            },
+            {
+                id: 8,
+                category: "Windows Server",
+                question: "What is a Domain Controller (DC)?",
+                options: [
+                    "A device that controls network domains",
+                    "The main authentication and security server of the network",
+                    "A printer management system",
+                    "A backup storage device"
+                ],
+                correct: 1
+            },
+            {
+                id: 9,
+                category: "Windows Server",
+                question: "What is Group Policy used for?",
+                options: [
+                    "Creating user accounts only",
+                    "Automatically controlling what users and computers are allowed to do",
+                    "Managing printer drivers",
+                    "Installing Windows updates"
+                ],
+                correct: 1
+            },
+            {
+                id: 10,
+                category: "Windows Server",
+                question: "Which server role resolves host names to IP addresses?",
+                options: [
+                    "DHCP",
+                    "DNS",
+                    "File Server",
+                    "Print Server"
+                ],
+                correct: 1
+            },
+            {
+                id: 11,
+                category: "Windows Server",
+                question: "What does DHCP automatically assign to clients?",
+                options: [
+                    "Computer names",
+                    "IP addresses and network settings",
+                    "User passwords",
+                    "Security certificates"
+                ],
+                correct: 1
+            },
+            {
+                id: 12,
+                category: "Windows Server",
+                question: "What is a DHCP scope?",
+                options: [
+                    "The range of IP addresses that DHCP can lease",
+                    "The physical area covered by the network",
+                    "The number of users allowed",
+                    "The server's processing power"
+                ],
+                correct: 0
+            },
+            {
+                id: 13,
+                category: "Windows Server",
+                question: "What is a DHCP reservation?",
+                options: [
+                    "A temporary IP assignment",
+                    "A fixed IP for a specific MAC address",
+                    "A backup DHCP server",
+                    "A network security policy"
+                ],
+                correct: 1
+            },
+            {
+                id: 14,
+                category: "Windows Server",
+                question: "What does DNS Forward Lookup Zone do?",
+                options: [
+                    "Converts IP addresses to names",
+                    "Converts names to IP addresses",
+                    "Forwards emails",
+                    "Backs up DNS data"
+                ],
+                correct: 1
+            },
+            {
+                id: 15,
+                category: "Windows Server",
+                question: "What is the primary use of DNS Reverse Lookup Zone?",
+                options: [
+                    "Creating user accounts",
+                    "Troubleshooting and network verification",
+                    "File sharing",
+                    "Installing applications"
+                ],
+                correct: 1
+            },
+            {
+                id: 16,
+                category: "Windows Server",
+                question: "What does IIS stand for?",
+                options: [
+                    "Internet Information System",
+                    "Internet Information Services",
+                    "Internal Information Services",
+                    "Integrated Internet System"
+                ],
+                correct: 1
+            },
+            {
+                id: 17,
+                category: "Windows Server",
+                question: "Which edition of Windows Server 2019 is recommended for small/medium organizations?",
+                options: [
+                    "Essentials",
+                    "Standard",
+                    "Datacenter",
+                    "Enterprise"
+                ],
+                correct: 1
+            },
+            {
+                id: 18,
+                category: "Windows Server",
+                question: "How many virtual machines can Windows Server 2019 Standard support with proper licensing?",
+                options: [
+                    "One",
+                    "Two",
+                    "Five",
+                    "Unlimited"
+                ],
+                correct: 1
+            },
+            {
+                id: 19,
+                category: "Windows Server",
+                question: "Which Windows Server 2019 edition allows unlimited virtual machines?",
+                options: [
+                    "Essentials",
+                    "Standard",
+                    "Datacenter",
+                    "Professional"
+                ],
+                correct: 2
+            },
+            {
+                id: 20,
+                category: "Windows Server",
+                question: "What authentication protocol was introduced with Windows 2000 Server?",
+                options: [
+                    "NTLM",
+                    "Kerberos",
+                    "LDAP",
+                    "OAuth"
+                ],
+                correct: 1
+            },
+            {
+                id: 21,
+                category: "Windows Server",
+                question: "What feature allows a user to log in on any computer in the domain?",
+                options: [
+                    "Local account system",
+                    "Centralized login system via Domain Controller",
+                    "DHCP server",
+                    "File sharing protocol"
+                ],
+                correct: 1
+            },
+            {
+                id: 22,
+                category: "Windows Server",
+                question: "What can Group Policy be used to block?",
+                options: [
+                    "USB flash drives",
+                    "Social media sites",
+                    "Control Panel",
+                    "All of the above"
+                ],
+                correct: 3
+            },
+            {
+                id: 23,
+                category: "Windows Server",
+                question: "Which Windows Server version introduced Hyper-V as a major improvement?",
+                options: [
+                    "Windows Server 2003",
+                    "Windows Server 2008",
+                    "Windows Server 2008 R2",
+                    "Windows Server 2012"
+                ],
+                correct: 2
+            },
+            {
+                id: 24,
+                category: "Windows Server",
+                question: "What is the purpose of File and Storage Services role?",
+                options: [
+                    "Managing network connections",
+                    "Sharing folders and managing disks",
+                    "Creating user accounts",
+                    "Hosting websites"
+                ],
+                correct: 1
+            },
+            {
+                id: 25,
+                category: "Windows Server",
+                question: "What type of permissions control access to shared folders?",
+                options: [
+                    "NTFS permissions and share permissions",
+                    "Registry permissions only",
+                    "BIOS settings",
+                    "Hardware permissions"
+                ],
+                correct: 0
+            },
+            {
+                id: 26,
+                category: "Windows Server",
+                question: "What is the main benefit of virtualization?",
+                options: [
+                    "Faster internet connection",
+                    "Cost savings and isolation between roles",
+                    "Better graphics performance",
+                    "Improved audio quality"
+                ],
+                correct: 1
+            },
+            {
+                id: 27,
+                category: "Windows Server",
+                question: "In a multi-VM design, why is each role run on a separate VM?",
+                options: [
+                    "It's required by law",
+                    "More secure and realistic for enterprise environments",
+                    "To use more electricity",
+                    "To make it more complicated"
+                ],
+                correct: 1
+            },
+            {
+                id: 28,
+                category: "Windows Server",
+                question: "What tool can be used for basic network troubleshooting?",
+                options: [
+                    "ping, ipconfig, nslookup",
+                    "Word, Excel, PowerPoint",
+                    "Chrome, Firefox, Edge",
+                    "Photoshop, Illustrator, InDesign"
+                ],
+                correct: 0
+            },
+            {
+                id: 29,
+                category: "Windows Server",
+                question: "What does Windows Admin Center provide?",
+                options: [
+                    "Video editing capabilities",
+                    "Modern administration with web-based interface",
+                    "Gaming features",
+                    "Social media integration"
+                ],
+                correct: 1
+            },
+            {
+                id: 30,
+                category: "Windows Server",
+                question: "Which Windows Server feature provides hybrid cloud integration with Microsoft Azure?",
+                options: [
+                    "Windows Server 2003",
+                    "Windows Server 2012",
+                    "Windows Server 2019",
+                    "Windows NT 4.0"
+                ],
+                correct: 2
+            },
+            // Fiber Optics Safety Questions (31-60)
+            {
+                id: 31,
+                category: "Fiber Safety",
+                question: "Which organization defines and regulates workplace hazards in the United States?",
+                options: [
+                    "FDA",
+                    "OSHA",
+                    "IEC",
+                    "ANSI"
+                ],
+                correct: 1
+            },
+            {
+                id: 32,
+                category: "Fiber Safety",
+                question: "What does PPE stand for?",
+                options: [
+                    "Personal Protection Equipment",
+                    "Personal Protective Equipment",
+                    "Professional Protective Equipment",
+                    "Primary Protection Elements"
+                ],
+                correct: 1
+            },
+            {
+                id: 33,
+                category: "Fiber Safety",
+                question: "What are engineering controls?",
+                options: [
+                    "Computer programs for engineers",
+                    "Mechanisms established to make hazardous situations safer",
+                    "Safety training programs",
+                    "Employee handbooks"
+                ],
+                correct: 1
+            },
+            {
+                id: 34,
+                category: "Fiber Safety",
+                question: "Why should you never eat or drink in the work area?",
+                options: [
+                    "It's against company policy",
+                    "You could accidentally ingest glass fiber or dangerous materials",
+                    "It makes a mess",
+                    "Food attracts pests"
+                ],
+                correct: 1
+            },
+            {
+                id: 35,
+                category: "Fiber Safety",
+                question: "What type of wavelengths do most lasers and LEDs in fiber optics operate at?",
+                options: [
+                    "Visible light",
+                    "Ultraviolet",
+                    "Near-infrared and infrared (IR)",
+                    "X-ray"
+                ],
+                correct: 2
+            },
+            {
+                id: 36,
+                category: "Fiber Safety",
+                question: "Which U.S. agency is responsible for eliminating unnecessary human exposure to radiation?",
+                options: [
+                    "OSHA",
+                    "FDA Center for Devices and Radiological Health (CDRH)",
+                    "EPA",
+                    "FCC"
+                ],
+                correct: 1
+            },
+            {
+                id: 37,
+                category: "Fiber Safety",
+                question: "Which laser class does NOT require a label according to 21 CFR, Subchapter J?",
+                options: [
+                    "Class I",
+                    "Class II",
+                    "Class IIIa",
+                    "Class IIIb"
+                ],
+                correct: 0
+            },
+            {
+                id: 38,
+                category: "Fiber Safety",
+                question: "What type of label is required for Class IV laser products?",
+                options: [
+                    "No label required",
+                    "Caution label",
+                    "Danger label bearing warning logotype B",
+                    "Information label only"
+                ],
+                correct: 2
+            },
+            {
+                id: 39,
+                category: "Fiber Safety",
+                question: "Class II laser radiation is considered what type of hazard?",
+                options: [
+                    "No hazard",
+                    "Acute hazard",
+                    "Chronic viewing hazard",
+                    "Skin hazard only"
+                ],
+                correct: 2
+            },
+            {
+                id: 40,
+                category: "Fiber Safety",
+                question: "What is the continuous wave output range for Class IIIB lasers according to OSHA?",
+                options: [
+                    "Below 1mW",
+                    "1.0 to 5.0mW",
+                    "5 to 500mW",
+                    "Above 500mW"
+                ],
+                correct: 2
+            },
+            {
+                id: 41,
+                category: "Fiber Safety",
+                question: "Class IV lasers have a continuous wave output of:",
+                options: [
+                    "Below 500mW",
+                    "Exactly 500mW",
+                    "Above 500mW (+27dBm)",
+                    "Between 100-400mW"
+                ],
+                correct: 2
+            },
+            {
+                id: 42,
+                category: "Fiber Safety",
+                question: "Which ANSI standard addresses safe use of optical fiber communication systems?",
+                options: [
+                    "ANSI Z136.1",
+                    "ANSI Z136.2",
+                    "ANSI Z136.3",
+                    "ANSI Z136.4"
+                ],
+                correct: 1
+            },
+            {
+                id: 43,
+                category: "Fiber Safety",
+                question: "What does IEC 60825-2 address?",
+                options: [
+                    "Electrical safety",
+                    "Safety of optical fiber communication systems",
+                    "Chemical handling procedures",
+                    "Construction site safety"
+                ],
+                correct: 1
+            },
+            {
+                id: 44,
+                category: "Fiber Safety",
+                question: "What does SG stand for in fiber optic safety classifications?",
+                options: [
+                    "Safety Grade",
+                    "Service Group",
+                    "Security Group",
+                    "System Grade"
+                ],
+                correct: 1
+            },
+            {
+                id: 45,
+                category: "Fiber Safety",
+                question: "An OFCS in SG1 has a total output power less than:",
+                options: [
+                    "100nW",
+                    "200nW",
+                    "400nW",
+                    "500nW"
+                ],
+                correct: 2
+            },
+            {
+                id: 46,
+                category: "Fiber Safety",
+                question: "Why can't you see most lasers used in fiber-optic systems?",
+                options: [
+                    "They are too dim",
+                    "They emit infrared (IR) radiation which is invisible",
+                    "They are turned off",
+                    "They are covered by protective housing"
+                ],
+                correct: 1
+            },
+            {
+                id: 47,
+                category: "Fiber Safety",
+                question: "How should you treat an optical fiber coupled to a laser?",
+                options: [
+                    "As completely safe",
+                    "With the same caution as electrical cables connected to a breaker panel",
+                    "As a toy",
+                    "No special precautions needed"
+                ],
+                correct: 1
+            },
+            {
+                id: 48,
+                category: "Fiber Safety",
+                question: "What is a primary danger when handling short pieces of optical fiber?",
+                options: [
+                    "Electric shock",
+                    "They can pierce skin or eyes",
+                    "They are slippery",
+                    "They are too heavy"
+                ],
+                correct: 1
+            },
+            {
+                id: 49,
+                category: "Fiber Safety",
+                question: "What percentage of isopropyl alcohol is recommended for cleaning fiber optic components?",
+                options: [
+                    "70%",
+                    "85%",
+                    "99%",
+                    "50%"
+                ],
+                correct: 2
+            },
+            {
+                id: 50,
+                category: "Fiber Safety",
+                question: "What is the primary health hazard of alcohol vapors?",
+                options: [
+                    "They smell bad",
+                    "They can cause damage to liver and kidneys if inhaled",
+                    "They cause headaches only",
+                    "They are not hazardous"
+                ],
+                correct: 1
+            },
+            {
+                id: 51,
+                category: "Fiber Safety",
+                question: "What type of ladder should be used near electrical wiring to reduce induced voltage exposure?",
+                options: [
+                    "Metal ladders",
+                    "Aluminum ladders",
+                    "Wooden ladders",
+                    "Plastic ladders"
+                ],
+                correct: 2
+            },
+            {
+                id: 52,
+                category: "Fiber Safety",
+                question: "When working in a trench, what should you always use to enter and exit?",
+                options: [
+                    "Jump down",
+                    "Climb the sides",
+                    "Use a ladder",
+                    "Rope swing"
+                ],
+                correct: 2
+            },
+            {
+                id: 53,
+                category: "Fiber Safety",
+                question: "What is the first response in any emergency situation?",
+                options: [
+                    "Run away",
+                    "Remain calm",
+                    "Call home",
+                    "Take photos"
+                ],
+                correct: 1
+            },
+            {
+                id: 54,
+                category: "Fiber Safety",
+                question: "What does the acronym PASS stand for when using a fire extinguisher?",
+                options: [
+                    "Point, Aim, Spray, Stop",
+                    "Pull, Aim, Squeeze, Sweep",
+                    "Push, Activate, Spray, Stop",
+                    "Prepare, Aim, Spray, Secure"
+                ],
+                correct: 1
+            },
+            {
+                id: 55,
+                category: "Fiber Safety",
+                question: "Where should you aim a fire extinguisher when fighting a fire?",
+                options: [
+                    "At the top of the flames",
+                    "At the middle of the fire",
+                    "At the base of the fire",
+                    "Above the fire"
+                ],
+                correct: 2
+            },
+            {
+                id: 56,
+                category: "Fiber Safety",
+                question: "What is one of the most common causes of workplace accidents?",
+                options: [
+                    "Proper tool use",
+                    "Misuse of tools",
+                    "Following procedures",
+                    "Wearing PPE"
+                ],
+                correct: 1
+            },
+            {
+                id: 57,
+                category: "Fiber Safety",
+                question: "What type of goggles should be worn when working with lasers?",
+                options: [
+                    "Regular sunglasses",
+                    "Specialized laser safety goggles",
+                    "Reading glasses",
+                    "Swimming goggles"
+                ],
+                correct: 1
+            },
+            {
+                id: 58,
+                category: "Fiber Safety",
+                question: "IEC Class 1M laser radiation is safe under normal conditions except when viewed with:",
+                options: [
+                    "The naked eye",
+                    "Optical instruments such as microscope or eye loupe",
+                    "Sunglasses",
+                    "Contact lenses"
+                ],
+                correct: 1
+            },
+            {
+                id: 59,
+                category: "Fiber Safety",
+                question: "What does 'controlled' access location mean in IEC classifications?",
+                options: [
+                    "Open to the public",
+                    "Accessible only to authorized personnel trained in laser safety",
+                    "Available to anyone with a key",
+                    "No restrictions"
+                ],
+                correct: 1
+            },
+            {
+                id: 60,
+                category: "Fiber Safety",
+                question: "What should you do if you think a fire extinguisher won't put out a fire completely?",
+                options: [
+                    "Try anyway and hope for the best",
+                    "Leave immediately and call for help",
+                    "Fight it with water",
+                    "Wait to see what happens"
+                ],
+                correct: 1
+            }
+        ];
+
+        let userAnswers = {};
+        let submitted = false;
+
+        // Shuffle array function
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.style.animationDelay = `${index * 0.05}s`;
+                
+                card.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">Question ${index + 1}</span>
+                        <span class="question-category">${q.category}</span>
+                    </div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((opt, i) => `
+                            <label class="option" data-question="${q.id}" data-option="${i}">
+                                <input type="radio" name="q${q.id}" value="${i}" 
+                                    ${userAnswers[q.id] === i ? 'checked' : ''}>
+                                <span>${String.fromCharCode(65 + i)}. ${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+
+            // Add event listeners
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', handleOptionClick);
+            });
+
+            updateProgress();
+        }
+
+        function handleOptionClick(e) {
+            if (submitted) return;
+            
+            const label = e.currentTarget;
+            const radio = label.querySelector('input[type="radio"]');
+            const questionId = parseInt(label.dataset.question);
+            const optionIndex = parseInt(label.dataset.option);
+            
+            radio.checked = true;
+            userAnswers[questionId] = optionIndex;
+            
+            // Update visual selection
+            document.querySelectorAll(`[data-question="${questionId}"]`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            label.classList.add('selected');
+            
+            updateProgress();
+            
+            // Check if all questions are answered
+            if (Object.keys(userAnswers).length === questions.length) {
+                setTimeout(() => {
+                    submitExam();
+                }, 500);
+            }
+        }
+
+        function updateProgress() {
+            const answered = Object.keys(userAnswers).length;
+            const percentage = (answered / questions.length) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function submitExam() {
+            if (submitted) return;
+            
+            submitted = true;
+            
+            let correct = 0;
+            let incorrect = 0;
+            
+            questions.forEach(q => {
+                const userAnswer = userAnswers[q.id];
+                const isCorrect = userAnswer === q.correct;
+                
+                if (userAnswer !== undefined) {
+                    if (isCorrect) {
+                        correct++;
+                    } else {
+                        incorrect++;
+                    }
+                }
+            });
+            
+            const unanswered = questions.length - correct - incorrect;
+            const percentage = Math.round((correct / questions.length) * 100);
+            const passed = percentage >= 70;
+            
+            // Show results
+            document.getElementById('scorePercentage').textContent = percentage + '%';
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = incorrect;
+            document.getElementById('unansweredCount').textContent = unanswered;
+            document.getElementById('passStatus').textContent = passed ? 'PASSED' : 'FAILED';
+            document.getElementById('passStatus').style.color = passed ? 'var(--correct)' : 'var(--incorrect)';
+            
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('showAnswersBtn').classList.remove('hidden');
+            document.getElementById('resetBtn').classList.remove('hidden');
+            
+            // Scroll to results
+            document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showAnswers() {
+            questions.forEach(q => {
+                const userAnswer = userAnswers[q.id];
+                const correctAnswer = q.correct;
+                
+                // Highlight correct and incorrect answers
+                document.querySelectorAll(`[data-question="${q.id}"]`).forEach((option, index) => {
+                    option.classList.remove('selected');
+                    
+                    if (index === correctAnswer) {
+                        option.classList.add('correct');
+                    }
+                    
+                    if (userAnswer !== undefined && index === userAnswer && userAnswer !== correctAnswer) {
+                        option.classList.add('incorrect');
+                    }
+                });
+            });
+        }
+
+        function resetExam() {
+            const proceed = confirm('Are you sure you want to reset the exam? All answers will be cleared and questions will be shuffled.');
+            if (!proceed) return;
+            
+            // Shuffle questions
+            questions = shuffleArray(questions);
+            
+            // Reset state
+            userAnswers = {};
+            submitted = false;
+            
+            // Hide results and buttons
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.getElementById('showAnswersBtn').classList.add('hidden');
+            document.getElementById('resetBtn').classList.add('hidden');
+            
+            // Re-render questions
+            renderQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event listeners
+        document.getElementById('resetBtn').addEventListener('click', resetExam);
+        document.getElementById('showAnswersBtn').addEventListener('click', showAnswers);
+
+        // Initial render
+        renderQuestions();
+    </script>
+</body>
+</html>
